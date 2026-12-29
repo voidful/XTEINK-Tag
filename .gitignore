@@ -1,0 +1,5 @@
+.pio/
+*.bin
+!examples/*.json
+xteink-tag-private-keys-backup.json
+.DS_Store

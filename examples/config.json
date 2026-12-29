@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "deviceName": "XTEINK-Tag",
+  "owner": {
+    "name": "Eric",
+    "phone": "+886 912 345 678",
+    "email": "you@example.com",
+    "message": "撿到請聯絡我，感恩！",
+    "url": ""
+  },
+  "photos": {
+    "album": "default",
+    "shuffle": false,
+    "autoRotateMinutes": 0
+  },
+  "schedule": [
+    {
+      "date": "12-25",
+      "file": "schedule/12-25.bin",
+      "label": "聖誕節"
+    }
+  ],
+  "tracking": {
+    "enabled": true,
+    "publicKeysHex": [],
+    "rotateMinutes": 15,
+    "advertiseSeconds": 10,
+    "sleepSeconds": 50
+  },
+  "gestures": {
+    "doubleClickNext": true,
+    "longPressLostCard": true,
+    "shakeNext": true,
+    "fivePressToggleTracking": true
+  },
+  "display": {
+    "showBattery": true,
+    "showClock": false,
+    "invert": false
+  },
+  "ble": {
+    "nearFindName": "XTEINK-Tag"
+  }
+}
