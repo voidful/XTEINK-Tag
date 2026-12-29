@@ -1,5 +1,7 @@
 # XTEINK-Tag 幻燈標籤
 
+![XTEINK-Tag 封面](docs/assets/cover.png)
+
 把 **Xteink 閱星瞳 X3 / X4** 電子書閱讀器刷成一塊開源「幻燈片框照片牌」：
 電子墨水大螢幕放照片與遺失聯絡卡，雙擊換圖（X3 還能搖晃換圖），長按切遺失卡，
 並透過 **OpenHaystack** 借用 Apple「尋找」網絡廣播定位信標（另有實驗性 Google FMDN 廣播）。
