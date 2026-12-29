@@ -32,7 +32,7 @@ ls /dev/tty.* /dev/ttyUSB* /dev/ttyACM* 2>/dev/null   # 列序列埠，讓使用
 
 ## SD 卡內容
 
-使用者在網頁（https://voidful.github.io/XTEINK-Tag/）設定後下載 `xteink-tag-sd-pack.zip`，
+使用者在網頁（https://eric-lam.com/XTEINK-Tag/）設定後下載 `xteink-tag-sd-pack.zip`，
 解壓到 microSD 根目錄得到 `/xteink-tag/config.json`、`/xteink-tag/albums/<album>/*.bin`、
 `/xteink-tag/lost.bin`、`/xteink-tag/schedule/MM-DD.bin`。你可以檢查 config.json：
 `version:1`、`tracking.publicKeysHex` 每把 56 hex 字元、照片 .bin 每個 52272 bytes。

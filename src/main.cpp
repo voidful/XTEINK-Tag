@@ -49,7 +49,8 @@ struct Config {
   String fmdnEidHex;  // 20-byte EID hex from GoogleFindMyTools (experimental)
   bool doubleClickNext = true, longPressLostCard = true, shakeNext = true;
   bool fivePressToggleTracking = true;
-  bool showBattery = true, showClock = false, invert = false;
+  bool showBattery = true, showClock = false, invert = false, startWithLostCard = false;
+  String countdownStartDate; int countdownDays = 0;
   String nearFindName = "XTEINK-Tag";
   String powerMode = "deep";  // "deep" | "responsive"
 };
@@ -64,6 +65,8 @@ RTC_DATA_ATTR static int rtcLastDayKey = -1;      // YYYYMMDD of last schedule c
 RTC_DATA_ATTR static uint32_t rtcSleepCycles = 0;
 RTC_DATA_ATTR static uint32_t rtcSecondsSinceRotate = 0;
 RTC_DATA_ATTR static uint32_t rtcBootCount = 0;
+RTC_DATA_ATTR static int rtcCountdownIndex = -1;
+RTC_DATA_ATTR static uint32_t rtcSecondsSinceDayTick = 0;
 
 static DisplayDriver display;
 static GFXcanvas1 canvas(board::PANEL_W, board::PANEL_H);
@@ -217,6 +220,9 @@ static bool loadConfig() {
   cfg.showBattery = d["showBattery"] | true;
   cfg.showClock = d["showClock"] | false;
   cfg.invert = d["invert"] | false;
+  cfg.startWithLostCard = d["startWithLostCard"] | false;
+  cfg.countdownStartDate = doc["countdown"]["startDate"] | "";
+  cfg.countdownDays = doc["countdown"]["days"] | 0;
   cfg.nearFindName = doc["ble"]["nearFindName"] | cfg.nearFindName;
   cfg.powerMode = doc["powerMode"] | cfg.powerMode;
   Serial.printf("[cfg] loaded: %u haystack keys, fmdn=%s, album=%s\n",
@@ -342,6 +348,39 @@ static bool maybeShowScheduled(const DateTime& dt) {
     }
   }
   return false;
+}
+
+// Countdown: web pre-renders 90 daily frames. X3 picks by RTC date;
+// X4 (no RTC) advances one frame per ~24h of sleep cycles (approximate).
+static bool maybeShowCountdown(const DateTime& dt) {
+  if (cfg.countdownDays <= 0 || cfg.countdownStartDate.length() != 10) return false;
+  int idx = rtcCountdownIndex;
+  if (dt.valid) {
+    int sy = cfg.countdownStartDate.substring(0, 4).toInt();
+    int sm = cfg.countdownStartDate.substring(5, 7).toInt();
+    int sd = cfg.countdownStartDate.substring(8, 10).toInt();
+    // days-from-civil (Howard Hinnant algorithm)
+    auto days = [](int y, int mo, int d) {
+      y -= mo <= 2;
+      int era = (y >= 0 ? y : y - 399) / 400;
+      unsigned yoe = (unsigned)(y - era * 400);
+      unsigned doy = (153 * (mo + (mo > 2 ? -3 : 9)) + 2) / 5 + d - 1;
+      unsigned doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+      return era * 146097 + (int)doe;
+    };
+    idx = days(dt.year, dt.month, dt.day) - days(sy, sm, sd);
+  } else if (idx < 0) {
+    idx = 0;
+  }
+  idx = max(0, min(idx, cfg.countdownDays - 1));
+  char path[48];
+  snprintf(path, sizeof(path), "/xteink-tag/countdown/%03d.bin", idx);
+  if (!loadFrameFile(path)) return false;
+  rtcCountdownIndex = idx;
+  rtcShowingLost = false;
+  showCanvas();
+  Serial.printf("[countdown] frame %d/%d\n", idx, cfg.countdownDays);
+  return true;
 }
 
 static void flashScreen() {
@@ -619,9 +658,10 @@ void setup() {
   if (newDay) rtcLastDayKey = dayKey;
 
   if (coldBoot) {
-    if (!maybeShowScheduled(dt)) showPhoto(rtcPhotoIndex);
+    if (cfg.startWithLostCard) showLostCard();
+    else if (!maybeShowScheduled(dt) && !maybeShowCountdown(dt)) showPhoto(rtcPhotoIndex);
   } else if (newDay) {
-    if (!maybeShowScheduled(dt) && cfg.autoRotateMinutes > 0) showPhoto(rtcPhotoIndex + 1);
+    if (!maybeShowScheduled(dt) && !maybeShowCountdown(dt) && cfg.autoRotateMinutes > 0) showPhoto(rtcPhotoIndex + 1);
   } else if (cfg.autoRotateMinutes > 0) {
     rtcSecondsSinceRotate += cfg.sleepSeconds + cfg.advertiseSeconds;
     if (rtcSecondsSinceRotate >= (uint32_t)cfg.autoRotateMinutes * 60) {
@@ -630,6 +670,14 @@ void setup() {
     }
   }
 
+  if (!board::HAS_RTC && cfg.countdownDays > 0) {
+    rtcSecondsSinceDayTick += cfg.sleepSeconds + cfg.advertiseSeconds;
+    if (rtcSecondsSinceDayTick >= 86400) {
+      rtcSecondsSinceDayTick = 0;
+      rtcCountdownIndex = min(rtcCountdownIndex + 1, cfg.countdownDays - 1);
+      if (!rtcShowingLost) maybeShowCountdown(dt);
+    }
+  }
   // Key rotation: advance one key per rotateMinutes of wall time.
   rtcSleepCycles++;
   uint32_t cycleSeconds = cfg.sleepSeconds + cfg.advertiseSeconds;
@@ -642,6 +690,12 @@ void setup() {
   NimBLEDevice::init(cfg.nearFindName.c_str());
   NimBLEDevice::setPower(ESP_PWR_LVL_P9);
   trackingBurst();
+  if (userWake || coldBoot) {
+    // Long near-find window so WebBluetooth can actually connect
+    // (the 2s burst window is too short to pick + connect).
+    Serial.println("[ble] near-find window 30s (user wake)");
+    advertiseNearFind(30);
+  }
 
   if (userWake || coldBoot || cfg.powerMode == "responsive") {
     // Awake window for gestures; extends while the user interacts.

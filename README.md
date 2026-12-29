@@ -8,7 +8,7 @@
 **不用裝 App**——所有設定在網頁完成，照片與金鑰只在你的瀏覽器運算、不上傳；
 甚至可以把網頁產生的 prompt 貼給 Claude Code / Codex 等 AI 工具，讓它照 `AGENTS.md` 幫你編譯刷機。
 
-👉 **網頁設定工具（GitHub Pages）**：https://voidful.github.io/XTEINK-Tag/
+👉 **網頁設定工具（GitHub Pages）**：https://eric-lam.com/XTEINK-Tag/
 
 > **非 Xteink 官方專案**，與 Xteink、Kodak、Apple、Google 無隸屬關係；
 > 「XTEINK-Tag」名稱僅表示相容裝置。SlideTag 為 Kodak 商標，本專案不使用其商標。
@@ -47,7 +47,7 @@
 | 隱私/開源 | MIT 開源、照片不上雲 | 同左 | 封閉、經 App | **Tag** |
 | 體積/防水 | 閱讀器體積、無防水標示 | 同左 | 鑰匙圈、IP54 | SlideTag |
 
-## 定位限制## 定位限制（重要，先看）
+## 定位限制（重要，先看）
 
 - **不會出現在 iPhone「尋找」App**。OpenHaystack 是借用 Apple 網絡的非官方路徑：
   裝置廣播公鑰，附近 iPhone 上傳加密報告，你要用自有客戶端
@@ -72,7 +72,7 @@
 
 ## 快速開始
 
-1. 開 [網頁設定工具](https://voidful.github.io/XTEINK-Tag/)：選裝置（X3/X4）→ 上傳照片 → 填遺失卡 → 產生定位金鑰（下載私鑰備份！）
+1. 開 [網頁設定工具](https://eric-lam.com/XTEINK-Tag/)：選裝置（X3/X4）→ 通路分流（鎖版檢查）→ 上傳照片 → 填遺失卡 → 定位金鑰（選填；產生了務必下載私鑰備份；只想當行李牌可一鍵跳過定位）
 2. 下載 **SD 檔案包 ZIP**，解壓到 microSD 根目錄（得到 `/xteink-tag/…`），插回 X3
 3. 刷固件三選一：
    - **WebSerial**：網頁第 6 步，Chrome/Edge 直接刷（抓 GitHub Release 或上傳 .bin）

@@ -18,6 +18,9 @@
     firmware: null,    // Uint8Array
     firmwareName: '',
     bleDevice: null,
+    keysBackedUp: false,
+    startWithLost: false,
+    countdown: null,  // {startDate:'YYYY-MM-DD', frames:[Uint8Array]}
     bleChar: null
   };
 
@@ -208,6 +211,24 @@
   $('renderLost').onclick = renderLost;
 
   /* ---------- info cards ---------- */
+  function drawCountdownCanvas(days) {
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#000'; ctx.lineWidth = 5; ctx.strokeRect(14, 14, W - 28, H - 28);
+    ctx.fillStyle = '#000'; ctx.textAlign = 'center';
+    ctx.font = 'bold 54px "Noto Sans TC", sans-serif';
+    ctx.fillText($('cardTitle').value.trim() || '倒數日', W / 2, 170);
+    ctx.font = 'bold 190px sans-serif';
+    ctx.fillText(String(days), W / 2, 420);
+    ctx.font = '44px "Noto Sans TC", sans-serif';
+    ctx.fillText(days >= 0 ? '天後' : '天前', W / 2, 510);
+    ctx.font = '36px sans-serif';
+    ctx.fillText($('cardDate').value, W / 2, 580);
+    ctx.font = '26px sans-serif';
+    ctx.fillText('XTEINK-Tag', W / 2, H - 48);
+    return cv;
+  }
   function renderInfoCard() {
     var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     var ctx = cv.getContext('2d');
@@ -254,6 +275,20 @@
   }
   $('renderCard').onclick = function () {
     var cv = renderInfoCard();
+    if ($('cardType').value === 'countdown' && $('cardDate').value) {
+      // Pre-render 90 daily frames so the device can advance the countdown.
+      var target = new Date($('cardDate').value + 'T00:00:00');
+      var today = new Date(new Date().toDateString());
+      var frames = [];
+      for (var i = 0; i < 90; i++) {
+        var d = new Date(today.getTime() + i * 86400000);
+        var days = Math.ceil((target - d) / 86400000);
+        frames.push(canvasToFrame(drawCountdownCanvas(days)));
+      }
+      var localStart = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+      state.countdown = { startDate: localStart, frames: frames };
+      $('cardMsg').textContent = '倒數卡已預產生未來 90 天畫面，裝置每天自動換到正確天數。';
+    }
     state.photos.push({ name: 'info-card-' + (state.photos.length + 1), canvas: cv, frame: null, kind: 'card' });
     state.selected = state.photos.length - 1;
     refreshPreview(); updateConfigPreview();
@@ -262,6 +297,8 @@
 
   /* ---------- keys ---------- */
   $('genKeys').onclick = function () {
+    if (state.keypairs.length && !confirm('重新產生會覆蓋現有金鑰！舊 SD 包裡的公鑰將與新私鑰對不起來。確定要重產嗎？')) return;
+    state.keysBackedUp = false;
     var n = Math.max(1, Math.min(64, +$('keyCount').value || 16));
     $('keyMsg').textContent = '產生中…（瀏覽器本機運算）';
     setTimeout(function () {
@@ -279,6 +316,7 @@
     }, 30);
   };
   $('downloadKeys').onclick = function () {
+    state.keysBackedUp = true;
     download('xteink-tag-private-keys-backup.json', JSON.stringify({
       warning: 'PRIVATE KEYS - keep secret. Anyone with these can decrypt your tag location reports.',
       created: new Date().toISOString(),
@@ -287,6 +325,72 @@
       })
     }, null, 2), 'application/json');
   };
+
+  $('skipTracking').onclick = function () {
+    $('trackingOn').checked = false;
+    $('skipMsg').textContent = '已關閉定位廣播，可以直接去第 5 步下載 SD 包。';
+    updateConfigPreview();
+    document.getElementById('pack').scrollIntoView({ behavior: 'smooth' });
+  };
+  function enableLuggage() {
+    state.startWithLost = true;
+    $('trackingOn').checked = false;
+    renderLost(); updateConfigPreview();
+    var m = $('luggageMsg');
+    if (m) m.textContent = '行李牌模式已啟用：開機常駐遺失卡、定位關閉。直接去第 5 步下載 SD 包。';
+    document.getElementById('lost').scrollIntoView({ behavior: 'smooth' });
+  }
+  var luggageTop = $('luggageTop');
+  if (luggageTop) luggageTop.onclick = enableLuggage;
+  $('luggageMode').onclick = function () {
+    state.startWithLost = true;
+    $('trackingOn').checked = false;
+    renderLost(); updateConfigPreview();
+    $('luggageMsg').textContent = '行李牌模式已啟用：開機常駐遺失卡、定位關閉。直接去第 5 步下載 SD 包。';
+  };
+  $('importKeys').onchange = function (e) {
+    var f = e.target.files[0];
+    if (!f) return;
+    f.text().then(function (text) {
+      var data = JSON.parse(text);
+      var keys = (data.keys || []).filter(function (k) {
+        if (!/^[0-9a-fA-F]{56}$/.test(k.publicHex || '') || !/^[0-9a-fA-F]{56}$/.test(k.privateHex || '')) return false;
+        try {
+          var priv = BigInt('0x' + k.privateHex);
+          return C.bytesToHex(C.p224PublicFromPrivate(priv).x) === k.publicHex.toLowerCase();
+        } catch (e) { return false; }
+      });
+      if (!keys.length) { alert('備份檔裡找不到公私鑰配對正確的金鑰（私鑰缺失或與公鑰不符）'); return; }
+      if (state.keypairs.length && !confirm('匯入會覆蓋目前的 ' + state.keypairs.length + ' 把金鑰，確定嗎？')) return;
+      state.keypairs = keys;
+      state.keysBackedUp = true;
+      $('downloadKeys').disabled = false;
+      $('keyMsg').textContent = '已匯入 ' + keys.length + ' 把舊金鑰，SD 包會用同一組公鑰。';
+      updateConfigPreview();
+    }).catch(function () { alert('讀不到備份檔，請確認是之前下載的 JSON'); });
+  };
+  var channelRisk = false;
+  /* channel triage */
+  document.querySelectorAll('.channelBtn').forEach(function (b) {
+    b.onclick = function () {
+      document.querySelectorAll('.channelBtn').forEach(function (x) { x.style.background = ''; });
+      b.style.background = '#fdf3dd';
+      channelRisk = b.dataset.channel !== 'official';
+      if (channelRisk) { $('flashAck').checked = false; }
+      $('flashAck').disabled = channelRisk;
+      updateFlashBtn();
+      if (b.dataset.channel === 'official') {
+        $('channelMsg').innerHTML = '<div class="ok">官網直購海外版不鎖，可以放心往下做。</div>';
+      } else {
+        $('channelMsg').innerHTML = '<div class="warn"><strong>先停：你的機器可能鎖版。</strong>' +
+          '鎖版機 USB 刷機被 eFuse 鎖死，刷入沒有 SD 更新路徑的固件可能永久變磚，本固件不在 Xteink Unlocker 的支援名單內。' +
+          '<br>自查方法：問賣家是否為「海外版/可刷第三方固件」並保留對話；或先用第 6 步「連接偵測」看裝置是否出現在序列埠清單' +
+          '（看不到且換線換孔仍看不到，鎖版機率很高；看得到也不保證沒鎖）。' +
+          '<br>不確定就不要刷——把裝置留著當閱讀器，或考慮官方定位的 SlideTag。' +
+          '參考：<a href="https://crosspointreader.com/#unlock-tool" target="_blank" rel="noopener">CrossPoint 鎖版說明與 Unlocker</a></div>';
+      }
+    };
+  });
 
   /* ---------- config + SD pack ---------- */
   function buildConfig() {
@@ -309,6 +413,8 @@
     if (eid) cfg.tracking.fmdnEidHex = eid;
     cfg.gestures.shakeNext = $('shakeNext').checked;
     cfg.display.showBattery = $('showBattery').checked;
+    cfg.display.startWithLostCard = state.startWithLost;
+    if (state.countdown) cfg.countdown = { startDate: state.countdown.startDate, days: state.countdown.frames.length };
     cfg.display.showClock = $('showClock').checked;
     return cfg;
   }
@@ -319,6 +425,9 @@
     .forEach(function (id) { $(id).addEventListener('input', updateConfigPreview); });
 
   $('downloadConfig').onclick = function () {
+    if (state.keypairs.length && !state.keysBackedUp) {
+      if (!confirm('你產生了定位金鑰但還沒下載私鑰備份！先按取消，去第 4 步下載備份。')) return;
+    }
     download('config.json', JSON.stringify(buildConfig(), null, 2), 'application/json');
   };
   $('downloadPack').onclick = function () {
@@ -330,6 +439,9 @@
     if (errors.length) { $('packMsg').textContent = '設定有誤：' + errors.join('；'); return; }
     if (!state.photos.length) {
       if (!confirm('還沒有照片，SD 包只有遺失卡與設定。要繼續嗎？')) return;
+    }
+    if (state.keypairs.length && !state.keysBackedUp) {
+      if (!confirm('你產生了定位金鑰但還沒下載私鑰備份！關掉分頁就永久查不到位置。先按取消，去第 4 步下載備份。')) return;
     }
     var files = [];
     var enc = new TextEncoder();
@@ -347,6 +459,11 @@
       }
     });
     files.push({ name: 'xteink-tag/lost.bin', data: renderLost() });
+    if (state.countdown) {
+      state.countdown.frames.forEach(function (frame, i) {
+        files.push({ name: 'xteink-tag/countdown/' + String(i).padStart(3, '0') + '.bin', data: frame });
+      });
+    }
     files.push({
       name: 'xteink-tag/README.txt',
       data: enc.encode('XTEINK-Tag SD pack\n把 xteink-tag 資料夾放到 microSD 根目錄，插回 X3。\n' +
@@ -357,19 +474,30 @@
       (state.keypairs.length ? '' : '（提醒：尚未產生定位金鑰，定位廣播不會啟用。）');
   };
 
+  function validateFirmware(bytes, name) {
+    if (!bytes || bytes.length < 1024) return '固件檔案太小，不像是完整映像';
+    if (bytes[0] !== 0xE9) return '不是 ESP32 固件映像（magic byte 不對）';
+    if (bytes.length > 0x300000) return '固件超過 app 分區大小（3MB），可能是 merged bin，不能刷到 0x10000';
+    if (/merged/i.test(name || '')) return '檔名含 merged：這是整顆 flash 映像，不能刷到 0x10000，請用 app-only bin';
+    return null;
+  }
   /* ---------- WebSerial flashing (esptool-js) ---------- */
   $('fetchRelease').onclick = function () {
     $('binMsg').textContent = '向 GitHub 查詢最新 Release…';
     fetch('https://api.github.com/repos/voidful/XTEINK-Tag/releases/latest')
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (rel) {
-        var asset = (rel.assets || []).find(function (a) { return a.name.endsWith('.bin') && a.name.indexOf(device) >= 0; }) || (rel.assets || []).find(function (a) { return a.name.endsWith('.bin'); });
+        var asset = (rel.assets || []).find(function (a) { return a.name.endsWith('.bin') && a.name.indexOf(device) >= 0; });
+        if (!asset) throw new Error('Release 裡找不到 ' + device + ' 的 .bin（不自動改抓其他裝置的，避免刷錯）');
         if (!asset) throw new Error('Release 裡沒有 .bin');
         return fetch(asset.browser_download_url).then(function (r) {
           if (!r.ok) throw new Error('下載失敗 HTTP ' + r.status);
           return r.arrayBuffer();
         }).then(function (buf) {
-          state.firmware = new Uint8Array(buf);
+          var bytes = new Uint8Array(buf);
+          var problem = validateFirmware(bytes, asset.name);
+          if (problem) throw new Error(problem);
+          state.firmware = bytes;
           state.firmwareName = asset.name + ' (' + rel.tag_name + ')';
           $('binMsg').textContent = '已取得固件：' + state.firmwareName + '，' + state.firmware.length + ' bytes';
           updateFlashBtn();
@@ -383,7 +511,14 @@
     var f = e.target.files[0];
     if (!f) return;
     f.arrayBuffer().then(function (buf) {
-      state.firmware = new Uint8Array(buf);
+      var bytes = new Uint8Array(buf);
+      var problem = validateFirmware(bytes, f.name);
+      if (problem) { $('binMsg').textContent = problem + '，已拒絕。'; return; }
+      var other = device === 'x3' ? 'x4' : 'x3';
+      if (f.name.toLowerCase().indexOf(other) >= 0 && f.name.toLowerCase().indexOf(device) < 0) {
+        if (!confirm('檔名看起來是 ' + other + ' 的固件，但你選的裝置是 ' + device + '。確定要載入嗎？')) return;
+      }
+      state.firmware = bytes;
       state.firmwareName = f.name;
       $('binMsg').textContent = '已載入 ' + f.name + '，' + state.firmware.length + ' bytes';
       updateFlashBtn();
@@ -526,12 +661,14 @@
       b.style.background = b.dataset.device === d ? '#fdf3dd' : '';
     });
     $('deviceName').textContent = DEVICES[d].name;
+    document.querySelectorAll('.deviceLabel').forEach(function (el) { el.textContent = DEVICES[d].name; });
     $('deviceMsg').innerHTML = '目前裝置：<strong>' + DEVICES[d].name + '</strong>（' + W + '×' + H + '）· ' + DEVICES[d].note +
       (DEVICES[d].shake ? '' : '。搖晃換圖與日期照片在 X4 不可用，已自動停用。');
     document.querySelectorAll('.panelSize').forEach(function (el) { el.textContent = W + '×' + H; });
     $('shakeNext').disabled = !DEVICES[d].shake;
     if (!DEVICES[d].shake) $('shakeNext').checked = false;
     state.photos.forEach(function (p) { p.frame = null; });
+    state.countdown = null;
     state.firmware = null; state.firmwareName = '';
     $('binMsg').textContent = '已切換裝置，請重新抓取 ' + DEVICES[d].name + ' 的固件 .bin。';
     updateFlashBtn();
