@@ -9,131 +9,181 @@
 </head>
 <body>
 <header>
-  <div class="kicker">Open Source · E-Ink Photo Tag</div>
-  <h1>XTEINK-Tag <span class="tag">X3</span> 幻燈標籤</h1>
-  <p>把 Xteink 閱星瞳 X3 刷成一塊「幻燈片框照片牌」：3.7 吋大螢幕放照片與遺失聯絡卡，
-     雙擊換圖、搖晃換圖、五連按暫停定位，並透過 OpenHaystack 借用 Apple「尋找」網絡廣播位置信標。</p>
-  <div>
-    <span class="badge">不用裝 App</span><span class="badge">照片/金鑰不上傳，全部本機運算</span>
-    <span class="badge">SD 卡 100+ 張</span><span class="badge">開源 MIT</span>
+  <div class="hero">
+    <div>
+      <div class="kicker">Open Source · E-Ink Photo Tag</div>
+      <h1>把閱星瞳變成<br><span class="tag">幻燈片框</span>照片牌</h1>
+      <p class="hero-sub">Xteink X3 / X4 大螢幕放照片與遺失聯絡卡，雙擊、搖晃換圖，
+        還能廣播定位信標。<strong>跟著下面走完必做 5 步（選填可跳過），不用裝 App</strong>，照片與金鑰只在你的瀏覽器運算。</p>
+      <div class="badges">
+        <span class="badge">不用裝 App</span><span class="badge">照片 / 金鑰不上傳</span>
+        <span class="badge">SD 卡 100+ 張</span><span class="badge">開源 MIT</span>
+      </div>
+      <div class="hero-cta">
+        <a class="btn primary big" href="#device">開始設定 ↓</a>
+        <button class="btn big" id="luggageTop" style="background:transparent;border-color:#d98a1f;color:#f0c98a">只當行李牌，跳過定位</button>
+      </div>
+      <p class="hero-note">社群開源專案，與 Kodak、Xteink、Apple、Google 無關。定位走 OpenHaystack 非官方路徑，
+        不會出現在 iPhone「尋找」App 裡（詳見第 4 步）。</p>
+    </div>
+    <div class="mock-wrap" aria-hidden="true">
+      <div class="mock">
+        <div class="mock-screen">
+          <svg viewBox="0 0 528 792" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="dith" width="6" height="6" patternUnits="userSpaceOnUse">
+                <circle cx="1.5" cy="1.5" r="1.3" fill="#242019"/><circle cx="4.5" cy="4.5" r="1.3" fill="#242019"/>
+              </pattern>
+              <pattern id="dith2" width="5" height="5" patternUnits="userSpaceOnUse">
+                <circle cx="1.2" cy="1.2" r="1" fill="#242019"/>
+              </pattern>
+            </defs>
+            <rect width="528" height="792" fill="#f4f1e8"/>
+            <rect width="528" height="430" fill="url(#dith2)" opacity=".45"/>
+            <circle cx="384" cy="168" r="72" fill="#f4f1e8" stroke="#242019" stroke-width="5"/>
+            <path d="M0 470 L150 300 L268 430 L372 318 L528 470 L528 792 L0 792 Z" fill="url(#dith)" opacity=".8"/>
+            <path d="M0 580 L180 452 L330 566 L440 478 L528 552 L528 792 L0 792 Z" fill="#242019"/>
+            <path d="M0 700 Q132 656 264 700 T528 700 L528 792 L0 792 Z" fill="#f4f1e8" opacity=".92"/>
+            <text x="264" y="752" text-anchor="middle" font-size="34" font-weight="bold" fill="#242019" font-family="sans-serif">你的照片在這裡</text>
+          </svg>
+        </div>
+        <div class="mock-lost"><b>撿到請聯絡我</b>+886 912 345 678<div class="qr"></div>掃我聯絡主人</div>
+      </div>
+    </div>
   </div>
 </header>
-<main>
-<div class="ok" style="text-align:center"><strong>只想當行李牌？</strong>
-  大字姓名電話常駐 + 一張照片，不用定位：
-  <button id="luggageTop">行李牌模式（一鍵跳過定位）</button></div>
-<nav class="steps">
-  <a href="#device">0 選裝置</a><a href="#photos">1 照片</a><a href="#lost">2 遺失卡</a><a href="#cards">3 資訊卡</a>
-  <a href="#keys">4 定位金鑰</a><a href="#pack">5 下載 SD 包</a><a href="#flash">6 刷機</a>
-  <a href="#ai">7 AI 工具刷機</a><a href="#find">8 近距離尋找</a><a href="#compare">對照表</a>
+
+<div class="paths">
+  <button class="path" id="pathLuggage"><span class="p-ico">🧳</span><b>行李牌</b>
+    <span>大字姓名電話常駐，不用定位。先選裝置與通路，再填電話。</span><span class="p-go">走這條 →</span></button>
+  <button class="path" id="pathPhoto"><span class="p-ico">🖼️</span><b>照片牌 + 遺失卡</b>
+    <span>100+ 張照片輪播，長按切遺失卡。定位可加可不加。</span><span class="p-go">走這條 →</span></button>
+  <button class="path" id="pathTrack"><span class="p-ico">📍</span><b>照片牌 + 定位</b>
+    <span>再加 OpenHaystack 信標，自己查位置報告（非官方）。</span><span class="p-go">走這條 →</span></button>
+</div>
+
+<nav class="steps" aria-label="設定步驟">
+  <div class="steps-in" id="stepsNav">
+    <a href="#device" data-step="device">0 裝置與通路</a><a href="#photos" data-step="photos">1 照片</a>
+    <a href="#lost" data-step="lost">2 遺失卡</a><a href="#cards" data-step="cards">3 資訊卡（選填）</a>
+    <a href="#keys" data-step="keys">4 定位（選填）</a><a href="#pack" data-step="pack">5 下載 SD 包</a>
+    <a href="#flash" data-step="flash">6 刷機</a><a href="#ai" data-step="ai">7 AI 刷機（選填）</a>
+    <a href="#find" data-step="find">8 近距離尋找</a><a href="#compare">對照表</a>
+  </div>
+  <div class="progress"><div id="progressBar"></div></div>
 </nav>
 
-<div class="warn"><strong>先看這裡（誠實聲明）：</strong>
-  XTEINK-Tag 是社群開源專案，與 Kodak、Xteink、Apple、Google 無關。定位走 OpenHaystack 非官方路徑：
-  <strong>不會出現在 iPhone「尋找」App 裡</strong>，要自己用 OpenHaystack 客戶端查報告；
-  X3 沒有 UWB、沒有喇叭，所以沒有精確方向箭頭與蜂鳴（我們用訊號強度條 + 螢幕閃爍補償）。
-  <strong>在 AliExpress / 淘寶 / 中國市場買的，先停一下</strong>：這類通路的機器可能 USB 刷機被鎖（eFuse，不可逆），
-  先完成下面第 0 步的通路分流再往下做。官網直購海外版不鎖。</div>
-
+<main>
 <section id="device">
-  <h2><span class="no">0</span>選你的裝置</h2>
-  <p class="hint">X3 與 X4 都是 ESP32-C3 + microSD + 實體按鈕，但螢幕與周邊不同，
-    照片尺寸、功能與刷機檔案會跟著切換。分不清？X3 較小（3.7"）、磁吸 pogo pin 充電；
-    X4 較大（4.3"）、USB-C 充電。</p>
+  <div class="sec-head"><span class="no">0</span><h2>選裝置，先確認能不能刷<span class="chip">必做</span></h2></div>
+  <p class="goal">兩件事：<strong>你的是 X3 還是 X4</strong>，以及<strong>在哪買的</strong>——
+    中國市場 / 第三方通路的機器可能鎖死 USB 刷機，先在這裡攔下來，後面才安全。</p>
+  <div id="luggageBanner" class="ok" hidden><strong>行李牌模式已啟用</strong>（遺失卡常駐、定位關閉）。先在這裡選好裝置、答完通路，再到第 2 步填名字電話；照片可加可不加。需要電腦 + microSD + 資料線，最後刷機也在電腦上完成。</div>
+  <div class="prep"><span>🖥️ 電腦（Chrome / Edge）</span><span>💾 microSD 卡 + 讀卡機</span>
+    <span>🔌 資料線（X3 要 4-pin 磁吸線，2-pin 只充電；X4 用 USB-C）</span><span>🔋 裝置先充飽電</span></div>
+  <p class="small">設定只存在這個瀏覽器分頁，換電腦要重做——請在一台電腦上完成。</p>
   <div class="grid">
-    <button class="ghost deviceBtn" data-device="x3" style="text-align:left;line-height:1.7">
-      <strong>Xteink X3</strong><br>3.7" 528×792 · 陀螺儀搖晃換圖 · RTC 日期照片<br>
-      電量計 · 被動 NFC 標籤 · 磁吸 pogo pin 充電</button>
-    <button class="ghost deviceBtn" data-device="x4" style="text-align:left;line-height:1.7">
-      <strong>Xteink X4</strong><br>4.3" 480×800 · 螢幕更大 · USB-C 充電刷機<br>
-      無陀螺儀/NFC/RTC（日期照片與搖晃換圖不可用）</button>
+    <button class="pick deviceBtn" data-device="x3" aria-pressed="true">
+      <b>Xteink X3</b><br><span class="sub">較小 · 3.7" 528×792 · 磁吸 pogo pin 充電<br>
+      搖晃換圖 · RTC 日期照片 · 電量計 · 被動 NFC</span></button>
+    <button class="pick deviceBtn" data-device="x4" aria-pressed="false">
+      <b>Xteink X4</b><br><span class="sub">較大 · 4.3" 480×800 · USB-C 充電刷機<br>
+      無陀螺儀 / NFC / RTC（搖晃與日期照片不可用）</span></button>
   </div>
-  <div class="note"><strong>開始前準備：</strong>電腦（Chrome/Edge）· microSD 卡 + 讀卡機 ·
-    資料線（X3 要 4-pin 磁吸線，2-pin 只充電；X4 用 USB-C 資料線）。設定只存在這個瀏覽器分頁，
-    換電腦要重做，請在一台電腦上完成。</div>
   <label>你的裝置在哪買的？（鎖版分流，先答這個）</label>
   <div class="grid">
-    <button class="ghost channelBtn" data-channel="official">Xteink 官網直購（海外版，不鎖）</button>
-    <button class="ghost channelBtn" data-channel="third">AliExpress / 淘寶 / 中國市場 / 不確定</button>
+    <button class="pick channelBtn" data-channel="official" aria-pressed="false">
+      <b>Xteink 官網直購</b><br><span class="sub">海外版，不鎖，可以刷</span></button>
+    <button class="pick danger channelBtn" data-channel="third" aria-pressed="false">
+      <b>AliExpress / 淘寶 / 中國市場 / 不確定</b><br><span class="sub">可能 eFuse 鎖版，先看說明</span></button>
   </div>
   <div id="channelMsg"></div>
   <div id="deviceMsg" class="ok">目前裝置：<strong id="deviceName">X3</strong>（528×792）</div>
+  <div class="next"><span class="hintline">選好裝置、答完通路，就可以放照片了。</span><span class="spacer"></span>
+    <a class="btn primary" href="#photos">下一步：放照片 →</a></div>
 </section>
 
 <section id="photos">
-  <h2><span class="no">1</span>照片：上傳 → 裁切 → 黑白抖動</h2>
-  <p class="hint">你的裝置是 <span class="panelSize">528×792</span> 黑白電子墨水。照片在你的瀏覽器裡裁切並用 Floyd–Steinberg 抖動轉成黑白，
-    <strong>不會上傳到任何伺服器</strong>。SD 卡容量多大就能放多少，100 張以上沒問題（不像某些鑰匙圈只存 12 張）。
-    點縮圖選一張調整裁切；相簿名稱決定 SD 卡資料夾。</p>
-  <div class="drop" id="drop">把照片拖到這裡，或點我選照片（可多選，JPG/PNG）</div>
+  <div class="sec-head"><span class="no">1</span><h2>放照片<span class="chip">必做</span></h2></div>
+  <p class="goal">把照片拖進來就好：瀏覽器會裁成 <span class="panelSize">528×792</span> 並抖動成黑白，
+    <strong>不上傳</strong>。SD 卡多大就能放多少，100 張以上沒問題。點縮圖選一張微調。</p>
+  <div class="drop" id="drop">把照片拖到這裡，或點我選照片<span class="sub">可多選 · JPG / PNG · 只在本機處理</span></div>
   <input type="file" id="photoInput" accept="image/*" multiple hidden>
   <div class="thumbs" id="thumbs"></div>
-  <div class="grid">
+  <div class="grid wide-left">
     <div>
       <label>相簿名稱（SD 資料夾名）</label>
       <input type="text" id="albumName" value="default">
-      <label>縮放 <span id="zoomVal"></span></label>
-      <input type="range" id="zoom" min="100" max="300" value="100">
-      <label>左右位置</label>
-      <input type="range" id="panX" min="-100" max="100" value="0">
-      <label>上下位置</label>
-      <input type="range" id="panY" min="-100" max="100" value="0">
-      <label>亮度</label>
-      <input type="range" id="brightness" min="-100" max="100" value="0">
-      <label>對比</label>
-      <input type="range" id="contrast" min="-100" max="100" value="10">
       <div class="checks">
-        <label><input type="checkbox" id="invert"> 反轉黑白（夜間風格）</label>
-        <label><input type="checkbox" id="shuffle"> 裝置上隨機換圖（搖晃/雙擊時）</label>
+        <label><input type="checkbox" id="shuffle"> 裝置上隨機換圖（雙擊 / 搖晃時；X4 僅雙擊）</label>
       </div>
-      <label>自動輪播間隔（分鐘，0 = 不自動換；例如 60 = 每小時、1440 = 每天）</label>
+      <label>自動輪播間隔（分鐘，0 = 不自動換；60 = 每小時、1440 = 每天）</label>
       <input type="number" id="autoRotate" min="0" value="0">
-      <p class="small">日期指定照片：選好一張照片後，在下面指定日期（生日/紀念日），那天裝置會自動顯示它。</p>
-      <label>把目前選的照片設為某月某日專屬</label>
-      <input type="text" id="schedDate" placeholder="MM-DD，例如 12-25">
-      <input type="text" id="schedLabel" placeholder="標籤，例如 聖誕節" style="margin-top:6px">
-      <button class="ghost" id="addSchedule">加入日期照片</button>
-      <div id="scheduleList" class="small"></div>
+      <details class="adv"><summary>微調裁切與黑白（選填）</summary><div class="adv-body">
+        <label>縮放 <span id="zoomVal"></span></label>
+        <input type="range" id="zoom" min="100" max="300" value="100">
+        <label>左右位置</label><input type="range" id="panX" min="-100" max="100" value="0">
+        <label>上下位置</label><input type="range" id="panY" min="-100" max="100" value="0">
+        <label>亮度</label><input type="range" id="brightness" min="-100" max="100" value="0">
+        <label>對比</label><input type="range" id="contrast" min="-100" max="100" value="10">
+        <div class="checks"><label><input type="checkbox" id="invert"> 反轉黑白（夜間風格）</label></div>
+      </div></details>
+      <details class="adv" id="scheduleAdv"><summary>日期專屬照片（生日 / 紀念日，選填）</summary><div class="adv-body">
+        <p class="small">先在上面選一張照片，再指定日期，那天裝置會自動顯示它（X3 靠 RTC；X4 無 RTC 不可用）。</p>
+        <label>把目前選的照片設為某月某日專屬</label>
+        <input type="text" id="schedDate" placeholder="MM-DD，例如 12-25">
+        <input type="text" id="schedLabel" placeholder="標籤，例如 聖誕節" style="margin-top:6px">
+        <button class="ghost" id="addSchedule">加入日期照片</button>
+        <div id="scheduleList" class="small"></div>
+      </div></details>
     </div>
-    <div>
-      <div class="slide-frame" data-caption="XTEINK_TAG X3 · 528 × 792">
+    <div class="preview-col">
+      <div class="slide-frame" data-caption="XTEINK-TAG · E-INK PREVIEW">
         <canvas id="preview" width="528" height="792"></canvas>
       </div>
-      <p class="small" style="text-align:center">幻燈片框預覽（實際電子墨水對比略低、無背光，陽光下最清楚）</p>
+      <p class="small" style="text-align:center">電子墨水預覽（實機對比略低、無背光，陽光下最清楚）</p>
     </div>
   </div>
+  <div class="next"><span class="hintline">照片之後隨時能回來加減。</span><span class="spacer"></span>
+    <a class="btn primary" href="#lost">下一步：遺失卡 →</a></div>
 </section>
 
 <section id="lost">
-  <h2><span class="no">2</span>遺失聯絡卡</h2>
-  <p class="hint">長按裝置按鈕就切到這張卡常駐顯示。大螢幕放得下大字電話 + QR Code，
-    撿到的人掃一下就能打給你。內容只存在你的瀏覽器與 SD 卡。</p>
-  <div class="grid">
+  <div class="sec-head"><span class="no">2</span><h2>遺失聯絡卡<span class="chip">必做</span></h2></div>
+  <p class="goal">填名字和電話就好，旁邊即時預覽。裝置上<strong>長按按鈕</strong>切到這張卡，
+    撿到的人掃 QR 就能打給你。內容只存在你的瀏覽器與 SD 卡。</p>
+  <div class="grid wide-left">
     <div>
       <label>名字 / 稱呼</label><input type="text" id="ownerName" placeholder="例如 Eric">
       <label>電話</label><input type="tel" id="ownerPhone" placeholder="例如 +886 912 345 678">
-      <label>Email</label><input type="email" id="ownerEmail" placeholder="you@example.com">
-      <label>一句話</label><input type="text" id="ownerMessage" placeholder="撿到請聯絡我，感恩！">
-      <label>QR 連結（留空則 QR 放電話）</label><input type="url" id="ownerUrl" placeholder="https://…">
+      <details class="adv"><summary>更多聯絡方式（選填）</summary><div class="adv-body">
+        <label>Email</label><input type="email" id="ownerEmail" placeholder="you@example.com">
+        <label>一句話</label><input type="text" id="ownerMessage" placeholder="撿到請聯絡我，感恩！">
+        <label>QR 連結（留空則 QR 放電話）</label><input type="url" id="ownerUrl" placeholder="https://…">
+      </div></details>
       <button class="ghost" id="renderLost">更新預覽</button>
-      <div class="ok"><strong>只想當行李牌？</strong>按下面按鈕：遺失卡開機常駐顯示（撿到的人不用按任何鍵就看到電話）、
-        自動關閉定位、跳過金鑰步驟。
+      <div class="ok"><strong>只想當行李牌？</strong>一鍵讓遺失卡開機常駐（撿到的人不用按鍵就看到電話）、
+        關閉定位、跳過金鑰。
         <br><button id="luggageMode">啟用行李牌模式（跳過定位）</button>
         <div id="luggageMsg" class="small"></div></div>
     </div>
-    <div>
+    <div class="preview-col">
       <div class="slide-frame" data-caption="LOST &amp; FOUND">
         <canvas id="lostPreview" width="528" height="792"></canvas>
       </div>
+      <p class="small" id="qrNote" style="text-align:center"></p>
     </div>
   </div>
+  <div class="next"><span class="hintline">資訊卡與定位都是選填，趕時間可直接跳到第 5 步。</span><span class="spacer"></span>
+    <a class="btn ghost" id="lostNextGhost" href="#pack">跳到下載 SD 包</a>
+    <a class="btn primary" id="lostNextPrimary" href="#cards">下一步：資訊卡 →</a></div>
 </section>
 
-<section id="cards">
-  <h2><span class="no">3</span>資訊卡（時鐘 / 倒數 / 待辦）<span class="small">（選填，可跳過）</span></h2>
-  <p class="hint">一鍵產生資訊卡放進相簿輪播。裝置有 DS3231 RTC，日期照片與自動輪播都靠它；
-    倒數卡會預先產生未來 90 天的畫面，裝置每天自動換到正確天數（X3 用 RTC 日期；X4 無 RTC，用睡眠計時約略推進，誤差可能數小時）。日期/待辦卡內容固定。</p>
-  <div class="grid">
+<section id="cards" class="optional">
+  <div class="sec-head"><span class="no">3</span><h2>資訊卡：日期 / 倒數 / 待辦<span class="chip opt">選填，可跳過</span></h2></div>
+  <p class="goal">產生一張資訊卡放進相簿輪播。倒數卡會預先產生未來 90 天畫面，裝置每天自動換到正確天數
+    （X3 用 RTC 日期；X4 無 RTC，用睡眠計時約略推進，誤差可能數小時）。</p>
+  <div class="grid wide-left">
     <div>
       <label>卡片類型</label>
       <select id="cardType">
@@ -144,148 +194,162 @@
       <label>標題</label><input type="text" id="cardTitle" placeholder="例如 距離旅行">
       <label>目標日期（倒數用）</label><input type="date" id="cardDate">
       <label>待辦（每行一項）</label><textarea id="cardTodo" rows="5" placeholder="護照&#10;充電線&#10;鑰匙"></textarea>
-      <button class="ghost" id="renderCard">產生資訊卡並加入相簿</button>
+      <button id="renderCard">產生資訊卡並加入相簿</button>
       <div id="cardMsg" class="small"></div>
     </div>
-    <div>
+    <div class="preview-col">
       <div class="slide-frame" data-caption="INFO CARD">
         <canvas id="cardPreview" width="528" height="792"></canvas>
       </div>
     </div>
   </div>
+  <div class="next"><span class="spacer"></span>
+    <a class="btn ghost" href="#pack">跳過，去下載 SD 包</a>
+    <a class="btn primary" href="#keys">下一步：定位 →</a></div>
 </section>
 
-<section id="keys">
-  <h2><span class="no">4</span>定位金鑰（OpenHaystack P-224）<span class="small">（選填，可跳過）</span></h2>
-  <p class="hint">裝置廣播的是<strong>公鑰</strong>；附近的 iPhone 會把加密位置報告上傳到 Apple 網絡，
-    你用<strong>私鑰</strong>在 OpenHaystack 客戶端（Mac app / macless-haystack 等）解密查看。
-    金鑰在你的瀏覽器用 BigInt 橢圓曲線真運算產生，<strong>私鑰永遠不上傳、也不放進 SD 卡</strong>——
-    請下載備份並妥善保存，遺失私鑰 = 再也查不到位置。多把金鑰輪替可降低被追蹤風險。</p>
-  <button class="ghost" id="skipTracking">我不要定位，跳過這步</button>
+<section id="keys" class="optional">
+  <div class="sec-head"><span class="no">4</span><h2>定位金鑰<span class="chip opt">選填，可跳過</span></h2></div>
+  <p class="goal">裝置廣播<strong>公鑰</strong>，附近 iPhone 把加密位置報告上傳到 Apple 網絡，
+    你用<strong>私鑰</strong>在 OpenHaystack 客戶端解密查看。<strong>不會出現在「尋找」App 裡</strong>，
+    更新也不是即時的（延遲數十分鐘到數小時）。不需要定位就直接跳過，完全不影響照片牌。</p>
+  <div class="grid">
+    <button class="pick" id="skipTracking"><b>我不要定位</b><br>
+      <span class="sub">跳過這步，直接下載 SD 包</span></button>
+    <div>
+      <label style="margin-top:0">產生幾把輪替金鑰（建議 8–32）</label>
+      <input type="number" id="keyCount" min="1" max="64" value="16">
+      <button class="primary" id="genKeys">在本機產生金鑰</button>
+      <button class="ghost" id="downloadKeys" disabled>下載私鑰備份（JSON，勿外流）</button>
+    </div>
+  </div>
   <span id="skipMsg" class="small"></span>
-  <label>產生幾把輪替金鑰（建議 8–32）</label>
-  <input type="number" id="keyCount" min="1" max="64" value="16">
-  <button id="genKeys">在本機產生金鑰</button>
-  <button class="ghost" id="downloadKeys" disabled>下載私鑰備份（JSON，勿外流）</button>
   <div id="keyMsg" class="small"></div>
-  <label>匯入舊私鑰備份（換電腦重做 SD 包時用）</label>
-  <input type="file" id="importKeys" accept=".json">
-  <p class="small">查位置的方法：Mac 用 OpenHaystack app；Windows/Linux 用
-    <a href="https://github.com/dchristl/macless-haystack" target="_blank" rel="noopener">macless-haystack</a>，
-    把備份 JSON 裡的 <code>privateHex</code> 填進它的金鑰欄位即可。
-    位置更新不是即時的：裝置間歇廣播（預設每分鐘約 10 秒），要等附近 iPhone 經過並上傳，
-    延遲可能是數十分鐘到數小時，不要期待 AirTag 的即時感。
-    另外，近距離尋找會用固定名稱「XTEINK-Tag」廣播，附近的人掃得到這個名稱；
-    五連按暫停的是定位信標，近距離名稱廣播仍會出現（方便你自己找）。</p>
-  <div class="note"><strong>Google Find My Device（FMDN）實驗支援：</strong>
-    固件能廣播 FMDN EID，但 EID 必須先用第三方工具
-    <a href="https://github.com/leonboe1/GoogleFindMyTools" target="_blank" rel="noopener">GoogleFindMyTools</a>
-    綁你的 Google 帳號註冊取得，且位置<strong>不會出現在 Google「尋找裝置」App</strong>，要用該工具的腳本查。
-    取得 20-byte EID hex 後填在這裡（留空 = 不啟用）：</div>
-  <label>FMDN EID（40 個 hex 字元，選填）</label>
-  <input type="text" id="fmdnEid" placeholder="例如 0123456789abcdef…（40 hex）">
+  <div class="warn"><strong>私鑰只在你的瀏覽器產生，永不上傳、也不放進 SD 卡。</strong>
+    產生後請立刻下載備份並妥善保存：遺失私鑰 = 再也查不到位置；備份外流 = 別人能查你的位置。</div>
+  <details class="adv"><summary>怎麼查位置 / 匯入舊備份 / FMDN 實驗支援</summary><div class="adv-body">
+    <p class="small">查位置：Mac 用 OpenHaystack app；Windows / Linux 用
+      <a href="https://github.com/dchristl/macless-haystack" target="_blank" rel="noopener">macless-haystack</a>，
+      把備份 JSON 裡的 <code>privateHex</code> 填進它的金鑰欄位。裝置間歇廣播（預設每分鐘約 10 秒），
+      要等附近 iPhone 經過並上傳，不要期待 AirTag 的即時感。
+      近距離尋找會用固定名稱「XTEINK-Tag」廣播，附近的人掃得到；五連按暫停的是定位信標，名稱廣播仍在。</p>
+    <label>匯入舊私鑰備份（換電腦重做 SD 包時用）</label>
+    <input type="file" id="importKeys" accept=".json">
+    <div class="note"><strong>Google Find My Device（FMDN）實驗支援：</strong>
+      固件能廣播 FMDN EID，但 EID 必須先用第三方工具
+      <a href="https://github.com/leonboe1/GoogleFindMyTools" target="_blank" rel="noopener">GoogleFindMyTools</a>
+      綁你的 Google 帳號註冊取得，且位置<strong>不會出現在 Google「尋找裝置」App</strong>，要用該工具的腳本查。</div>
+    <label>FMDN EID（40 個 hex 字元，選填，留空 = 不啟用）</label>
+    <input type="text" id="fmdnEid" placeholder="例如 0123456789abcdef…（40 hex）">
+  </div></details>
+  <div class="next"><span class="hintline">產生金鑰後記得下載備份，下載 SD 包前會再提醒你。</span><span class="spacer"></span>
+    <a class="btn primary" href="#pack">下一步：下載 SD 包 →</a></div>
 </section>
 
 <section id="pack">
-  <h2><span class="no">5</span>下載 SD 卡檔案包</h2>
-  <p class="hint">把上面設定打包成 <code>xteink-tag-sd-pack.zip</code>，解壓到 microSD 卡根目錄
-    （得到 <code>/xteink-tag/config.json</code>、<code>/xteink-tag/albums/…</code>、<code>/xteink-tag/lost.bin</code>），插回裝置即可。
-    只想改設定也可以單獨下載 config.json。</p>
-  <div class="checks">
-    <label><input type="checkbox" id="showBattery" checked> 螢幕下方顯示電量百分比（可充電電池的好處，看得到還剩多少）</label>
-    <label><input type="checkbox" id="showClock"> 顯示 RTC 時間</label>
-    <label><input type="checkbox" id="shakeNext" checked> 搖晃換圖（陀螺儀）</label>
-    <label><input type="checkbox" id="trackingOn" checked> 啟用定位廣播（裝置上五連按可隨時暫停/恢復）</label>
-  </div>
-  <p class="small">裝置手勢：<strong>雙擊</strong>（間隔約半秒）下一張 · <strong>長按約 1.2 秒</strong>切遺失卡，再長按回照片 ·
-    <strong>五連按</strong>（每下間隔半秒內）暫停/恢復定位，螢幕下方出現 LOC OFF 表示已暫停 ·
-    睡著時先按電源鍵喚醒再操作。</p>
+  <div class="sec-head"><span class="no">5</span><h2>下載 SD 卡檔案包<span class="chip">必做</span></h2></div>
+  <p class="goal">先看一眼完成清單，再下載 <code>xteink-tag-sd-pack.zip</code>，
+    解壓到 microSD 卡<strong>根目錄</strong>（得到 <code>/xteink-tag/…</code>），插回裝置。</p>
+  <ul class="summary" id="summaryList"></ul>
+  <details class="adv"><summary>顯示與手勢選項</summary><div class="adv-body">
+    <div class="checks">
+      <label><input type="checkbox" id="showBattery" checked> 螢幕下方顯示電量百分比</label>
+      <label><input type="checkbox" id="showClock"> 顯示 RTC 時間</label>
+      <label><input type="checkbox" id="shakeNext" checked> 搖晃換圖（陀螺儀，X3）</label>
+      <label><input type="checkbox" id="trackingOn" checked> 啟用定位廣播（裝置上五連按可隨時暫停 / 恢復）</label>
+    </div>
+    <p class="small">裝置手勢：<strong>雙擊</strong>（間隔約半秒）下一張 · <strong>長按約 1.2 秒</strong>切遺失卡，再長按回照片 ·
+      <strong>五連按</strong>（每下間隔半秒內）暫停 / 恢復定位，螢幕下方出現 LOC OFF 表示已暫停 ·
+      睡著時先按電源鍵喚醒再操作。</p>
+  </div></details>
   <button class="primary" id="downloadPack">下載 SD 檔案包 ZIP</button>
   <button class="ghost" id="downloadConfig">只下載 config.json</button>
   <div id="packMsg" class="small"></div>
-  <details><summary>config.json 預覽</summary><pre id="configPreview"></pre></details>
+  <details class="adv"><summary>config.json 預覽</summary><div class="adv-body"><pre id="configPreview"></pre></div></details>
+  <div class="next"><span class="hintline">SD 包插回裝置後，最後一步是刷機。</span><span class="spacer"></span>
+    <a class="btn primary" href="#flash">下一步：刷機 →</a></div>
 </section>
 
 <section id="flash">
-  <h2><span class="no">6</span>刷機（WebSerial，免裝軟體）</h2>
-  <div class="warn"><strong>鎖版警告，先確認你的機器能不能刷：</strong>
-    <ul style="margin:6px 0">
-      <li><strong>Xteink 官網直購的海外版</strong>：USB 刷機不限制，可用下面流程。</li>
-      <li><strong>中國市場 / 部分第三方通路（如 AliExpress、淘寶）機型</strong>：出廠可能已用 eFuse 鎖死 USB 刷機
-        （不可逆）。這類機器只能走原廠 SD 卡更新路徑或 Xteink Unlocker 等社群工具；
-        <strong>若刷入沒有 SD 更新路徑的固件，可能永久變磚</strong>。不確定來源就先不要刷，先查 CrossPoint 社群的鎖版說明。</li>
-      <li>本頁預設<strong>只刷 app 分區（0x10000）</strong>，保留原廠 bootloader/分區表，風險最低。</li>
-      <li>刷機前充飽電、備份 SD 卡；刷到一半斷電/拔線可能變磚。X3 用磁吸 pogo pin 線連電腦，
-        4-pin 線才有資料傳輸，2-pin 只充電。</li>
-    </ul></div>
-  <ol style="line-height:1.9">
-    <li>用 Chrome / Edge 開這頁（WebSerial 需要）。</li>
-    <li>選固件來源：抓 GitHub Release 最新版，或上傳自己編譯的 <code>.bin</code>。</li>
-    <li>X3 用 4-pin 磁吸線接電腦，點「連接並刷入」，選 ESP32-C3 的序列埠。</li>
-    <li>等進度跑完、裝置重開，螢幕顯示你的第一張照片就成功了。</li>
-  </ol>
-  <div class="note"><strong>刷前檢查（精靈自動把關）：</strong>
-    <div class="checks">
-      <label><input type="checkbox" class="preCheck"> 電量充足（建議 50% 以上），刷機中不拔線</label>
-      <label><input type="checkbox" class="preCheck"> SD 包已解壓到 microSD 根目錄並插回裝置</label>
-      <label><input type="checkbox" class="preCheck"> 知道還原路徑：只刷 app 分區（0x10000），原廠 bootloader 不動；
-        想留原廠備份可用 esptool <code>read_flash 0x0 0x1000000 backup.bin</code> 整顆備份</label>
-    </div></div>
-  <button class="ghost" id="detectBtn">連接偵測裝置（讀晶片型號）</button>
+  <div class="sec-head"><span class="no">6</span><h2>刷機（WebSerial，免裝軟體）<span class="chip">必做</span></h2></div>
+  <p class="goal">用 Chrome / Edge，接上資料線，照下面 3 個小步驟。只刷 app 分區（0x10000），
+    保留原廠 bootloader，風險最低；刷錯 x3/x4 版本不會壞硬體，重刷正確版即可。</p>
+  <div class="warn"><strong>鎖版機不要刷：</strong>中國市場 / 部分第三方通路（AliExpress、淘寶）機型可能 eFuse 鎖死 USB 刷機（不可逆），
+    刷入沒有 SD 更新路徑的固件可能永久變磚。不確定來源就回第 0 步分流，不要硬刷。
+    刷機前充飽電、備份 SD 卡；刷到一半斷電 / 拔線可能變磚。X3 要 4-pin 磁吸資料線，2-pin 只充電。</div>
+
+  <div class="substep"><span class="n">1</span><b>刷前檢查（精靈自動把關）</b></div>
+  <div class="checks">
+    <label><input type="checkbox" class="preCheck"> 電量充足（建議 50% 以上），刷機中不拔線</label>
+    <label><input type="checkbox" class="preCheck"> SD 包已解壓到 microSD 根目錄並插回裝置</label>
+    <label><input type="checkbox" class="preCheck"> 知道還原路徑：只刷 app 分區（0x10000），原廠 bootloader 不動；
+      想留原廠備份可用 esptool <code>read_flash 0x0 0x1000000 backup.bin</code> 整顆備份</label>
+  </div>
+  <button class="ghost" id="detectBtn">不確定裝置？連接偵測晶片型號</button>
   <div id="detectMsg" class="small"></div>
-  <button class="ghost" id="fetchRelease">抓 GitHub Release 最新固件（依所選裝置）</button>
-  <label style="display:inline-block;margin-left:8px">或上傳 .bin <input type="file" id="binInput" accept=".bin"></label>
+
+  <div class="substep"><span class="n">2</span><b>取得固件（依所選裝置）</b></div>
+  <button id="fetchRelease">抓 GitHub Release 最新 X3 固件</button>
+  <label style="display:inline-block;margin-left:8px">或上傳自己編譯的 .bin
+    <input type="file" id="binInput" accept=".bin"></label>
   <div id="binMsg" class="small"></div>
+
+  <div class="substep"><span class="n">3</span><b>連接並刷入</b></div>
   <div class="checks">
     <label><input type="checkbox" id="flashAck"> 我已確認我的 <span class="deviceLabel">X3</span> 不是鎖版機，且電量充足（不確定通路請回第 0 步分流，不要勾）</label>
   </div>
   <button class="primary" id="flashBtn" disabled>連接並刷入（0x10000）</button>
+  <p class="small" id="flashHint">按鈕亮起需要：刷前檢查全勾 + 已取得固件 + 上面確認框打勾。</p>
   <progress id="flashProgress" value="0" max="100" hidden></progress>
   <pre id="flashLog" hidden></pre>
+
   <div class="ok"><strong>刷後驗證清單：</strong>
     <div class="checks">
       <label><input type="checkbox"> 螢幕顯示第一張照片（沒顯示先按電源鍵喚醒）</label>
       <label><input type="checkbox"> 雙擊換下一張、長按切遺失卡</label>
       <label><input type="checkbox"> 五連按後螢幕下方出現 LOC OFF，再五連按恢復</label>
-      <label><input type="checkbox"> 用下面第 8 步掃得到裝置、訊號條有反應（定位廣播確認）</label>
+      <label><input type="checkbox"> 用第 8 步掃得到裝置、訊號條有反應（定位廣播確認）</label>
     </div></div>
-  <details><summary><strong>刷失敗救援（先別慌）</strong></summary>
-    <ol style="line-height:1.9">
+  <details class="adv"><summary><strong>刷失敗救援（先別慌）</strong></summary><div class="adv-body">
+    <ol class="tight">
       <li>裝置沒反應：長按電源鍵重開；電子墨水畫面不變是正常的（斷電也保留畫面）。</li>
-      <li>進 bootloader 模式：按住 BOOT 鍵（或電源+上鍵，依機型）再接 USB 線，重新刷一次。</li>
-      <li>序列埠清單看不到裝置：換線（X3 要 4-pin 資料線）、換 USB 孔、換 Chrome/Edge；
+      <li>進 bootloader 模式：按住 BOOT 鍵（或電源 + 上鍵，依機型）再接 USB 線，重新刷一次。</li>
+      <li>序列埠清單看不到裝置：換線（X3 要 4-pin 資料線）、換 USB 孔、換 Chrome / Edge；
         都不行才懷疑鎖版機——鎖版機不要硬刷，見上方警告。</li>
       <li>刷錯 x3/x4 的 .bin：不會損壞硬體，面板不工作而已，刷回正確版本即可。</li>
       <li>最後手段：SPI programmer 直寫 flash（需拆機），參考 CrossPoint 的變磚救援文件。</li>
-    </ol></details>
+    </ol></div></details>
+  <div class="next"><span class="hintline">刷完就完成了 🎉 下面兩步是選填工具。</span><span class="spacer"></span>
+    <a class="btn ghost" href="#find">去近距離尋找</a>
+    <a class="btn primary" href="#ai">下一步：AI 刷機（選填）→</a></div>
 </section>
 
-<section id="ai">
-  <h2><span class="no">7</span>AI 工具刷機（獨有流程）<span class="small">（選填）</span></h2>
-  <p class="hint">不想自己碰指令列？把下面這段 prompt 貼給 Claude Code / Codex 等 AI 程式工具，
-    它會照 repo 裡的 <code>AGENTS.md</code> 與 <code>scripts/</code> 幫你編譯、刷入、驗證。
-    Prompt 會帶入你上面設定好的摘要（不含私鑰）。</p>
+<section id="ai" class="optional">
+  <div class="sec-head"><span class="no">7</span><h2>AI 工具刷機<span class="chip opt">選填</span></h2></div>
+  <p class="goal">不想自己碰指令列？產生一段 prompt 貼給 Claude Code / Codex 等 AI 程式工具，
+    它會照 repo 的 <code>AGENTS.md</code> 幫你編譯、刷入、驗證。Prompt 只帶設定摘要，不含私鑰。</p>
   <button id="genPrompt">產生 AI 刷機 prompt</button>
   <button class="ghost" id="copyPrompt" disabled>複製 prompt</button>
   <pre id="promptOut">（先完成上面設定，再按產生）</pre>
+  <div class="next"><span class="spacer"></span>
+    <a class="btn primary" href="#find">下一步：近距離尋找 →</a></div>
 </section>
 
-<section id="find">
-  <h2><span class="no">8</span>近距離尋找（訊號強度 + 螢幕閃爍）<span class="small">（選填）</span></h2>
-  <p class="hint">X3 沒有喇叭與 UWB，我們用兩招補償：① WebBluetooth 掃描顯示訊號強度條，越靠近越滿；
-    ② 連上裝置後按「閃爍螢幕」，電子墨水黑白閃爍代替蜂鳴。需要 Chrome/Edge 且裝置在附近廣播中
-    （深度睡眠間歇廣播，掃不到就按一下裝置電源鍵喚醒）。</p>
-  <button id="scanBtn">掃描附近的 XTEINK-Tag</button>
+<section id="find" class="optional">
+  <div class="sec-head"><span class="no">8</span><h2>近距離尋找<span class="chip opt">選填</span></h2></div>
+  <p class="goal">裝置沒有喇叭與 UWB，我們用<strong>訊號強度條</strong>（越靠近越滿）+
+    <strong>螢幕黑白閃爍</strong>代替蜂鳴。需要 Chrome / Edge；掃不到就按一下裝置電源鍵喚醒它。</p>
+  <button class="primary" id="scanBtn">掃描附近的 XTEINK-Tag</button>
   <button class="ghost" id="blinkBtn" disabled>閃爍螢幕</button>
-  <div class="rssi" style="margin:12px 0"><div id="rssiBar"></div></div>
+  <div class="rssi"><div id="rssiBar"></div></div>
   <div id="findMsg" class="small">尚未掃描。</div>
 </section>
 
-<section id="compare">
-  <h2>誠實對照：XTEINK-Tag 改裝 vs Kodak SlideTag</h2>
-  <p class="hint">SlideTag 是 US$34.99 的幻燈片框鑰匙圈（1.54" 六色電子墨水、12 張照片、官方 Find My / Find Hub、75dB 蜂鳴）。
+<section id="compare" class="optional">
+  <div class="sec-head"><span class="no">≡</span><h2>誠實對照：XTEINK-Tag 改裝 vs Kodak SlideTag</h2></div>
+  <p class="goal">SlideTag 是 US$34.99 的幻燈片框鑰匙圈（1.54" 六色電子墨水、12 張照片、官方 Find My / Find Hub、75dB 蜂鳴）。
     我們目標是體驗整體贏過它，但輸的項目照實標。</p>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>項目</th><th>XTEINK-Tag（X3）</th><th>XTEINK-Tag（X4）</th><th>Kodak SlideTag</th><th>誰贏</th></tr>
     <tr><td>螢幕</td><td>3.7" 528×792 黑白</td><td>4.3" 480×800 黑白</td><td>1.54" 240×240 六色</td><td>大小 Tag／色彩 SlideTag</td></tr>
     <tr><td>照片數</td><td colspan="2">SD 擴充 100+ 張、相簿、自動輪播（X3 另有日期照片）</td><td>12 張</td><td class="win">XTEINK-Tag</td></tr>
@@ -299,13 +363,13 @@
     <tr><td>資訊卡</td><td>日期/倒數/待辦 + RTC 日期照片</td><td>日期/倒數/待辦（無 RTC，日期照片不可用）</td><td>無</td><td class="win">XTEINK-Tag</td></tr>
     <tr><td>隱私/開源</td><td colspan="2">MIT 開源、照片不上雲</td><td>封閉、經 App</td><td class="win">XTEINK-Tag</td></tr>
     <tr><td>體積/防水</td><td colspan="2">閱讀器體積、無防水標示</td><td>鑰匙圈、IP54</td><td class="lose">SlideTag</td></tr>
-  </table>
-  <p class="small">一句話：想要官方定位 + 蜂鳴 + 小巧，買 SlideTag；想要大螢幕照片牌、遺失卡、免 App、開源可改，把 X3 刷成 XTEINK-Tag。</p>
+  </table></div>
+  <p class="small">一句話：想要官方定位 + 蜂鳴 + 小巧，買 SlideTag；想要大螢幕照片牌、遺失卡、免 App、開源可改，把 X3/X4 刷成 XTEINK-Tag。</p>
 </section>
 </main>
 <footer>
   XTEINK-Tag · 開源 MIT · <a href="https://github.com/voidful/XTEINK-Tag">GitHub</a><br>
-  照片與金鑰只在你的瀏覽器運算，不上傳。刷機風險自負，鎖版機請先看警告。
+  照片與金鑰只在你的瀏覽器運算，不上傳。刷機風險自負，鎖版機請先看第 0 步與第 6 步警告。
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="js/core.js"></script>

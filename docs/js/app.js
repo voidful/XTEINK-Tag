@@ -194,6 +194,9 @@
         ctx.fillText('掃我聯絡主人', W / 2, H - 48);
       } catch (e) { /* QR too long; text card still works */ }
     }
+    var qrNote = $('qrNote');
+    if (qrNote) qrNote.textContent = (qrText && typeof qrcode === 'undefined')
+      ? 'QR 程式庫未載入（網路問題），預覽暫無 QR；連上網路重新整理這頁即可。' : '';
     var frame = canvasToFrame(lostCanvas);
     drawFrameTo($('lostPreview'), frame);
     return frame;
@@ -332,22 +335,26 @@
     updateConfigPreview();
     document.getElementById('pack').scrollIntoView({ behavior: 'smooth' });
   };
-  function enableLuggage() {
+  function applyLuggage() {
     state.startWithLost = true;
     $('trackingOn').checked = false;
     renderLost(); updateConfigPreview();
-    var m = $('luggageMsg');
-    if (m) m.textContent = '行李牌模式已啟用：開機常駐遺失卡、定位關閉。直接去第 5 步下載 SD 包。';
-    document.getElementById('lost').scrollIntoView({ behavior: 'smooth' });
+    $('luggageBanner').hidden = false;
+    $('luggageMode').textContent = '✓ 行李牌模式已啟用';
+    $('luggageMsg').textContent = '行李牌模式已啟用：開機常駐遺失卡、定位關閉。填好名字電話後直接去第 5 步下載 SD 包。';
+    var prim = $('lostNextPrimary'), ghost = $('lostNextGhost');
+    prim.href = '#pack'; prim.textContent = '下一步：下載 SD 包 →';
+    ghost.href = '#cards'; ghost.textContent = '加資訊卡（選填）';
+  }
+  function enableLuggage() {
+    // Hero/path shortcut: still funnel through device + channel triage first,
+    // otherwise X4 / locked-channel users download the wrong pack.
+    applyLuggage();
+    document.getElementById('device').scrollIntoView({ behavior: 'smooth' });
   }
   var luggageTop = $('luggageTop');
   if (luggageTop) luggageTop.onclick = enableLuggage;
-  $('luggageMode').onclick = function () {
-    state.startWithLost = true;
-    $('trackingOn').checked = false;
-    renderLost(); updateConfigPreview();
-    $('luggageMsg').textContent = '行李牌模式已啟用：開機常駐遺失卡、定位關閉。直接去第 5 步下載 SD 包。';
-  };
+  $('luggageMode').onclick = applyLuggage;
   $('importKeys').onchange = function (e) {
     var f = e.target.files[0];
     if (!f) return;
@@ -370,11 +377,16 @@
     }).catch(function () { alert('讀不到備份檔，請確認是之前下載的 JSON'); });
   };
   var channelRisk = false;
+  var channelAnswered = false;
+  var packDownloaded = false;
+  var flashed = false;
   /* channel triage */
   document.querySelectorAll('.channelBtn').forEach(function (b) {
     b.onclick = function () {
-      document.querySelectorAll('.channelBtn').forEach(function (x) { x.style.background = ''; });
-      b.style.background = '#fdf3dd';
+      channelAnswered = true;
+      document.querySelectorAll('.channelBtn').forEach(function (x) {
+        x.classList.toggle('sel', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+      });
       channelRisk = b.dataset.channel !== 'official';
       if (channelRisk) { $('flashAck').checked = false; }
       $('flashAck').disabled = channelRisk;
@@ -437,7 +449,16 @@
       errors.push('FMDN EID 必須是 40 個 hex 字元');
     }
     if (errors.length) { $('packMsg').textContent = '設定有誤：' + errors.join('；'); return; }
-    if (!state.photos.length) {
+    if (!channelAnswered) {
+      if (!confirm('還沒在第 0 步答購買通路，裝置型號也可能選錯。先按取消回去確認，或確定要繼續下載？')) return;
+    }
+    if (channelRisk) {
+      if (!confirm('你的通路有鎖版風險：SD 包可以先下載，但不要刷機（見第 0 步說明）。確定要下載？')) return;
+    }
+    if (!($('ownerName').value.trim() && $('ownerPhone').value.trim())) {
+      if (!confirm('遺失卡還沒填名字 / 電話，撿到的人聯絡不到你。先按取消去第 2 步填，或確定要繼續？')) return;
+    }
+    if (!state.photos.length && !state.startWithLost) {
       if (!confirm('還沒有照片，SD 包只有遺失卡與設定。要繼續嗎？')) return;
     }
     if (state.keypairs.length && !state.keysBackedUp) {
@@ -470,6 +491,7 @@
         '長按按鈕=遺失卡，雙擊=下一張，搖晃=下一張，五連按=暫停/恢復定位。\n')
     });
     download('xteink-tag-sd-pack.zip', C.makeZip(files), 'application/zip');
+    packDownloaded = true;
     $('packMsg').textContent = '已下載：' + state.photos.length + ' 張照片 + 遺失卡 + config.json。解壓到 SD 卡根目錄即可。' +
       (state.keypairs.length ? '' : '（提醒：尚未產生定位金鑰，定位廣播不會啟用。）');
   };
@@ -527,6 +549,14 @@
   function updateFlashBtn() {
     var preOk = Array.from(document.querySelectorAll('.preCheck')).every(function (c) { return c.checked; });
     $('flashBtn').disabled = !(state.firmware && $('flashAck').checked && preOk);
+    var hint = $('flashHint');
+    if (hint) {
+      var missing = [];
+      if (!preOk) missing.push('刷前檢查全勾');
+      if (!state.firmware) missing.push('取得固件');
+      if (!$('flashAck').checked) missing.push(channelRisk ? '通路分流為鎖版風險，不能刷' : '確認不是鎖版機');
+      hint.textContent = missing.length ? '還差：' + missing.join('、') + '，按鈕就會亮起。' : '都齊了，可以刷入。';
+    }
   }
   $('flashAck').onchange = updateFlashBtn;
   document.querySelectorAll('.preCheck').forEach(function (c) { c.onchange = updateFlashBtn; });
@@ -565,7 +595,7 @@
         }).then(function () {
           return loader.after('hard_reset');
         }).then(function () {
-          bar.value = 100;
+          bar.value = 100; flashed = true;
           terminal.writeLine('刷入完成！裝置重開後應顯示第一張照片。若螢幕沒反應，先按電源鍵，再看 README 疑難排解。');
         });
       });
@@ -657,8 +687,8 @@
     device = d;
     W = DEVICES[d].w; H = DEVICES[d].h;
     document.querySelectorAll('.deviceBtn').forEach(function (b) {
-      b.style.borderColor = b.dataset.device === d ? 'var(--red)' : '';
-      b.style.background = b.dataset.device === d ? '#fdf3dd' : '';
+      var on = b.dataset.device === d;
+      b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     $('deviceName').textContent = DEVICES[d].name;
     document.querySelectorAll('.deviceLabel').forEach(function (el) { el.textContent = DEVICES[d].name; });
@@ -669,10 +699,13 @@
     if (!DEVICES[d].shake) $('shakeNext').checked = false;
     state.photos.forEach(function (p) { p.frame = null; });
     state.countdown = null;
+    if (state.firmware) $('binMsg').textContent = '已切換裝置，先前固件已清除，請重新抓取 ' + DEVICES[d].name + ' 的固件 .bin。';
     state.firmware = null; state.firmwareName = '';
-    $('binMsg').textContent = '已切換裝置，請重新抓取 ' + DEVICES[d].name + ' 的固件 .bin。';
+    $('fetchRelease').textContent = '抓 GitHub Release 最新 ' + DEVICES[d].name + ' 固件';
+    var sched = $('scheduleAdv'); if (sched) sched.style.display = DEVICES[d].rtc ? '' : 'none';
     updateFlashBtn();
     renderLost(); renderInfoCard(); refreshPreview(); renderThumbs(); updateConfigPreview();
+    if (state.selected < 0 && typeof drawStarter === 'function') drawStarter();
   }
   document.querySelectorAll('.deviceBtn').forEach(function (b) {
     b.onclick = function () { setDevice(b.dataset.device); };
@@ -706,16 +739,100 @@
   renderLost();
   renderInfoCard();
   updateConfigPreview();
-  // Starter preview so the slide frame is not blank.
+  // Starter preview so the slide frame is not blank (illustration only, not packed).
+  function drawStarter() {
   var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   var ctx = cv.getContext('2d');
-  var grad = ctx.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, '#888'); grad.addColorStop(0.55, '#ddd'); grad.addColorStop(1, '#555');
+  var grad = ctx.createLinearGradient(0, 0, 0, H * 0.62);
+  grad.addColorStop(0, '#cfcfcf'); grad.addColorStop(1, '#f2f2f2');
   ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#222'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.arc(W * 0.73, H * 0.21, W * 0.14, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#777';
+  ctx.beginPath(); ctx.moveTo(0, H * 0.6); ctx.lineTo(W * 0.3, H * 0.38); ctx.lineTo(W * 0.52, H * 0.55);
+  ctx.lineTo(W * 0.72, H * 0.4); ctx.lineTo(W, H * 0.6); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+  ctx.fillStyle = '#222';
+  ctx.beginPath(); ctx.moveTo(0, H * 0.74); ctx.lineTo(W * 0.36, H * 0.57); ctx.lineTo(W * 0.64, H * 0.72);
+  ctx.lineTo(W * 0.84, H * 0.6); ctx.lineTo(W, H * 0.7); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, H * 0.86, W, H * 0.14);
   ctx.fillStyle = '#222'; ctx.textAlign = 'center';
-  ctx.font = 'bold 56px "Noto Sans TC", sans-serif';
-  ctx.fillText('上傳你的照片', W / 2, H / 2 - 20);
-  ctx.font = '34px "Noto Sans TC", sans-serif';
-  ctx.fillText('528 × 792 黑白抖動預覽', W / 2, H / 2 + 40);
+  ctx.font = 'bold 52px "Noto Sans TC", sans-serif';
+  ctx.fillText('上傳你的照片', W / 2, H * 0.925);
+  ctx.font = '30px "Noto Sans TC", sans-serif';
+  ctx.fillText(W + ' × ' + H + ' 黑白抖動預覽', W / 2, H * 0.97);
   drawFrameTo($('preview'), canvasToFrame(cv));
+  }
+  drawStarter();
+
+  /* ---------- paths, progress nav, summary ---------- */
+  var pathLuggage = $('pathLuggage');
+  if (pathLuggage) pathLuggage.onclick = enableLuggage;
+  ['pathPhoto', 'pathTrack'].forEach(function (id) {
+    var el = $(id);
+    if (el) el.onclick = function () { document.getElementById('device').scrollIntoView({ behavior: 'smooth' }); };
+  });
+  document.querySelectorAll('.deviceBtn').forEach(function (b) {
+    if (b.dataset.device === device) b.classList.add('sel');
+  });
+  function stepStates() {
+    return {
+      device: channelAnswered && !channelRisk,
+      photos: state.photos.length > 0,
+      lost: !!($('ownerName').value.trim() && $('ownerPhone').value.trim()),
+      cards: state.photos.some(function (p) { return p.kind === 'card'; }) || !!state.countdown,
+      keys: (state.keypairs.length > 0 && state.keysBackedUp) || !$('trackingOn').checked,
+      pack: packDownloaded,
+      flash: flashed,
+      ai: !$('copyPrompt').disabled,
+      find: !!state.bleChar
+    };
+  }
+  function updateProgress() {
+    var st = stepStates();
+    document.querySelectorAll('#stepsNav a[data-step]').forEach(function (a) {
+      a.classList.toggle('done', !!st[a.dataset.step]);
+    });
+    var core = ['device', 'photos', 'lost', 'pack', 'flash'];
+    var done = core.filter(function (k) { return st[k]; }).length;
+    $('progressBar').style.width = Math.round(done / core.length * 100) + '%';
+    var rows = [
+      [channelAnswered && !channelRisk, channelRisk,
+        '裝置 ' + DEVICES[device].name + (channelRisk ? '：通路有鎖版風險，先別刷（見第 0 步）'
+          : channelAnswered ? '，官網直購可刷' : '，還沒答購買通路（必做，第 0 步）'), '#device'],
+      [state.photos.length > 0 || state.startWithLost, false,
+        state.photos.length ? '照片 ' + state.photos.length + ' 張（相簿 ' + ($('albumName').value.trim() || 'default') + '）'
+          : (state.startWithLost ? '照片：未加（行李牌可略過，遺失卡常駐）' : '還沒有照片（必做，第 1 步）'), '#photos'],
+      [st.lost, false, st.lost ? '遺失卡：' + $('ownerName').value.trim() + ' · ' + $('ownerPhone').value.trim()
+        : '遺失卡還沒填名字 / 電話（必做，第 2 步）', '#lost'],
+      [st.keys, state.keypairs.length > 0 && !state.keysBackedUp,
+        state.keypairs.length
+          ? '定位金鑰 ' + state.keypairs.length + ' 把' + (state.keysBackedUp ? '，私鑰備份已下載' : '，私鑰備份還沒下載！')
+          : ($('trackingOn').checked ? '定位：還沒產生金鑰（選填，第 4 步，或關閉定位）' : '定位：已關閉' + (state.startWithLost ? '（行李牌模式）' : '')), '#keys']
+    ];
+    $('summaryList').innerHTML = rows.map(function (r) {
+      var cls = r[1] ? 'warn-st' : (r[0] ? 'ok-st' : '');
+      var mark = r[1] ? '!' : (r[0] ? '✓' : '·');
+      var li = document.createElement('li'); li.className = cls;
+      var stEl = document.createElement('span'); stEl.className = 'st'; stEl.textContent = mark;
+      li.appendChild(stEl);
+      if (r[3] && !r[0]) {
+        var a = document.createElement('a'); a.href = r[3]; a.textContent = r[2] + ' →';
+        li.appendChild(a);
+      } else li.appendChild(document.createTextNode(r[2]));
+      return li.outerHTML;
+    }).join('');
+  }
+  updateProgress();
+  setInterval(updateProgress, 800);
+  if ('IntersectionObserver' in window) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        document.querySelectorAll('#stepsNav a').forEach(function (a) {
+          a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id);
+        });
+      });
+    }, { rootMargin: '-30% 0px -60% 0px' });
+    document.querySelectorAll('main section[id]').forEach(function (sec) { spy.observe(sec); });
+  }
 })();
