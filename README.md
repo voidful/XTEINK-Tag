@@ -15,6 +15,8 @@
 > **非 Xteink 官方專案**，與 Xteink、Kodak、Apple、Google 無隸屬關係；
 > 「XTEINK-Tag」名稱僅表示相容裝置。SlideTag 為 Kodak 商標，本專案不使用其商標。
 
+[範例](examples) · [文件](docs) · [測試](test) · [原始碼](src)
+
 ## 功能
 
 - 📷 **照片牌**：SD 卡相簿（100+ 張，不止 12 張）、528×792 Floyd–Steinberg 黑白抖動、
